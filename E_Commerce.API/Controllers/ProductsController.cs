@@ -1,31 +1,24 @@
+using E_Commerce.Application.DTOs;
 using E_Commerce.Application.Services;
-using E_Commerce.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace E_Commerce.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ProductsController : ControllerBase
+public class ProductsController(IProductService productService) : ControllerBase
 {
-    private readonly IProductService _productService;
-
-    public ProductsController(IProductService productService)
-    {
-        _productService = productService;
-    }
-
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<Product>>> GetProducts()
+    public async Task<ActionResult<IEnumerable<ProductDto>>> GetAllProducts()
     {
-        var products = await _productService.GetProductsAsync();
+        var products = await productService.GetAllProductsAsync();
         return Ok(products);
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<Product>> GetProduct(int id)
+    public async Task<ActionResult<ProductDto>> GetProduct(int id)
     {
-        var product = await _productService.GetProductByIdAsync(id);
+        var product = await productService.GetProductByIdAsync(id);
         if (product is null)
         {
             return NotFound(new { message = $"Product with ID {id} was not found." });
@@ -35,16 +28,16 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("brands")]
-    public async Task<ActionResult<IReadOnlyList<ProductBrand>>> GetBrands()
+    public async Task<ActionResult<IEnumerable<BrandDto>>> GetAllBrands()
     {
-        var brands = await _productService.GetBrandsAsync();
+        var brands = await productService.GetAllBrandsAsync();
         return Ok(brands);
     }
 
     [HttpGet("types")]
-    public async Task<ActionResult<IReadOnlyList<ProductType>>> GetTypes()
+    public async Task<ActionResult<IEnumerable<TypeDto>>> GetAllTypes()
     {
-        var types = await _productService.GetTypesAsync();
+        var types = await productService.GetAllTypesAsync();
         return Ok(types);
     }
 }

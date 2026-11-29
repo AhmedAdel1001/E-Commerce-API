@@ -1,0 +1,17 @@
+### Products.http — kept alongside the source code
+
+@host = https://localhost:7180
+
+### Get all products
+GET {{host}}/api/products
+Accept: application/json
+
+### Get product by id
+GET {{host}}/api/products/5
+Accept: application/json
+
+### Get brands
+GET {{host}}/api/products/brands
+
+### Get types
+GET {{host}}/api/products/types

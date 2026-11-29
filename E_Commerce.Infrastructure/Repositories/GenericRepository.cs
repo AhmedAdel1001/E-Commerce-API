@@ -5,40 +5,36 @@ using Microsoft.EntityFrameworkCore;
 
 namespace E_Commerce.Infrastructure.Repositories;
 
-public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
+internal class GenericRepository<TEntity, TKey>(AppDbContext dbContext)
+    : IGenericRepository<TEntity, TKey> where TEntity : BaseEntity<TKey>
 {
-    private readonly AppDbContext _context;
-
-    public GenericRepository(AppDbContext context)
+    public async Task<TEntity?> GetByIdAsync(TKey id)
     {
-        _context = context;
-    }
-
-    public async Task<IReadOnlyList<T>> GetAllAsync()
-    {
-        if (typeof(T) == typeof(Product))
+        if (typeof(TEntity) == typeof(Product))
         {
-            return (IReadOnlyList<T>)await _context.Set<Product>()
+            return await dbContext.Set<Product>()
                 .Include(p => p.Brand)
                 .Include(p => p.Type)
-                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id.Equals(id)) as TEntity;
+        }
+
+        return await dbContext.Set<TEntity>().FindAsync(id);
+    }
+
+    public async Task<IEnumerable<TEntity>> GetAllAsync()
+    {
+        if (typeof(TEntity) == typeof(Product))
+        {
+            return (IEnumerable<TEntity>)await dbContext.Set<Product>()
+                .Include(p => p.Brand)
+                .Include(p => p.Type)
                 .ToListAsync();
         }
 
-        return await _context.Set<T>().AsNoTracking().ToListAsync();
+        return await dbContext.Set<TEntity>().ToListAsync();
     }
 
-    public async Task<T?> GetByIdAsync(int id)
-    {
-        if (typeof(T) == typeof(Product))
-        {
-            return await _context.Set<Product>()
-                .Include(p => p.Brand)
-                .Include(p => p.Type)
-                .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == id) as T;
-        }
-
-        return await _context.Set<T>().FindAsync(id);
-    }
+    public void Add(TEntity entity) => dbContext.Set<TEntity>().Add(entity);
+    public void Update(TEntity entity) => dbContext.Set<TEntity>().Update(entity);
+    public void Delete(TEntity entity) => dbContext.Set<TEntity>().Remove(entity);
 }

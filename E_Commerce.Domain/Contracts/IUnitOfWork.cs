@@ -2,8 +2,10 @@ using E_Commerce.Domain.Entities;
 
 namespace E_Commerce.Domain.Contracts;
 
-public interface IUnitOfWork : IDisposable
+public interface IUnitOfWork
 {
-    IGenericRepository<T> Repository<T>() where T : BaseEntity;
-    Task<int> CompleteAsync();
+    IGenericRepository<TEntity, TKey> GetRepository<TEntity, TKey>()
+        where TEntity : BaseEntity<TKey>;
+
+    Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

@@ -1,43 +1,25 @@
-using System.Collections;
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities;
 using E_Commerce.Infrastructure.Data;
 
 namespace E_Commerce.Infrastructure.Repositories;
 
-public class UnitOfWork : IUnitOfWork
+internal class UnitOfWork(AppDbContext dbContext) : IUnitOfWork
 {
-    private readonly AppDbContext _context;
-    private Hashtable? _repositories;
+    private readonly Dictionary<string, object> repositories = [];
 
-    public UnitOfWork(AppDbContext context)
+    public IGenericRepository<TEntity, TKey> GetRepository<TEntity, TKey>()
+        where TEntity : BaseEntity<TKey>
     {
-        _context = context;
+        var typeName = typeof(TEntity).Name;
+        if (repositories.TryGetValue(typeName, out object? value))
+            return (IGenericRepository<TEntity, TKey>)value;
+
+        var Repo = new GenericRepository<TEntity, TKey>(dbContext);
+        repositories[typeName] = Repo;
+        return Repo;
     }
 
-    public IGenericRepository<TEntity> Repository<TEntity>() where TEntity : BaseEntity
-    {
-        _repositories ??= new Hashtable();
-
-        var type = typeof(TEntity).Name;
-
-        if (!_repositories.ContainsKey(type))
-        {
-            var repositoryType = typeof(GenericRepository<>);
-            var repositoryInstance = Activator.CreateInstance(repositoryType.MakeGenericType(typeof(TEntity)), _context);
-            _repositories.Add(type, repositoryInstance);
-        }
-
-        return (IGenericRepository<TEntity>)_repositories[type]!;
-    }
-
-    public async Task<int> CompleteAsync()
-    {
-        return await _context.SaveChangesAsync();
-    }
-
-    public void Dispose()
-    {
-        _context.Dispose();
-    }
+    public Task<int> SaveChangesAsync(CancellationToken ct = default)
+        => dbContext.SaveChangesAsync(ct);
 }

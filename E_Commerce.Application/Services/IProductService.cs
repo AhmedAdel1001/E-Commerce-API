@@ -1,11 +1,11 @@
-using E_Commerce.Domain.Entities;
+using E_Commerce.Application.DTOs;
 
 namespace E_Commerce.Application.Services;
 
 public interface IProductService
 {
-    Task<IReadOnlyList<Product>> GetProductsAsync();
-    Task<Product?> GetProductByIdAsync(int id);
-    Task<IReadOnlyList<ProductBrand>> GetBrandsAsync();
-    Task<IReadOnlyList<ProductType>> GetTypesAsync();
+    Task<IEnumerable<ProductDto>> GetAllProductsAsync();
+    Task<ProductDto?> GetProductByIdAsync(int id);
+    Task<IEnumerable<BrandDto>> GetAllBrandsAsync();
+    Task<IEnumerable<TypeDto>> GetAllTypesAsync();
 }

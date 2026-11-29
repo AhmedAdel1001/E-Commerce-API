@@ -1,34 +1,33 @@
+using AutoMapper;
+using E_Commerce.Application.DTOs;
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities;
 
 namespace E_Commerce.Application.Services;
 
-public class ProductService : IProductService
+public class ProductService(IUnitOfWork unitOfWork, IMapper mapper) : IProductService
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public ProductService(IUnitOfWork unitOfWork)
+    public async Task<IEnumerable<ProductDto>> GetAllProductsAsync()
     {
-        _unitOfWork = unitOfWork;
+        var products = await unitOfWork.GetRepository<Product, int>().GetAllAsync();
+        return mapper.Map<IEnumerable<ProductDto>>(products);
     }
 
-    public async Task<IReadOnlyList<Product>> GetProductsAsync()
+    public async Task<ProductDto?> GetProductByIdAsync(int id)
     {
-        return await _unitOfWork.Repository<Product>().GetAllAsync();
+        var product = await unitOfWork.GetRepository<Product, int>().GetByIdAsync(id);
+        return mapper.Map<ProductDto?>(product);
     }
 
-    public async Task<Product?> GetProductByIdAsync(int id)
+    public async Task<IEnumerable<BrandDto>> GetAllBrandsAsync()
     {
-        return await _unitOfWork.Repository<Product>().GetByIdAsync(id);
+        var brands = await unitOfWork.GetRepository<ProductBrand, int>().GetAllAsync();
+        return mapper.Map<IEnumerable<BrandDto>>(brands);
     }
 
-    public async Task<IReadOnlyList<ProductBrand>> GetBrandsAsync()
+    public async Task<IEnumerable<TypeDto>> GetAllTypesAsync()
     {
-        return await _unitOfWork.Repository<ProductBrand>().GetAllAsync();
-    }
-
-    public async Task<IReadOnlyList<ProductType>> GetTypesAsync()
-    {
-        return await _unitOfWork.Repository<ProductType>().GetAllAsync();
+        var types = await unitOfWork.GetRepository<ProductType, int>().GetAllAsync();
+        return mapper.Map<IEnumerable<TypeDto>>(types);
     }
 }

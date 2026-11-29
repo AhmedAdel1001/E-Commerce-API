@@ -1,6 +1,6 @@
 namespace E_Commerce.Domain.Entities;
 
-public class ProductType : BaseEntity
+public class ProductType : BaseEntity<int>
 {
     public string Name { get; set; } = string.Empty;
 }
