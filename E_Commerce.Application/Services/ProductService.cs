@@ -1,5 +1,6 @@
 using AutoMapper;
 using E_Commerce.Application.DTOs;
+using E_Commerce.Application.Specifications;
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities;
 
@@ -7,15 +8,23 @@ namespace E_Commerce.Application.Services;
 
 public class ProductService(IUnitOfWork unitOfWork, IMapper mapper) : IProductService
 {
-    public async Task<IEnumerable<ProductDto>> GetAllProductsAsync()
+    public async Task<PaginationResponse<ProductDto>> GetAllProductsAsync(ProductSpecParams specParams)
     {
-        var products = await unitOfWork.GetRepository<Product, int>().GetAllAsync();
-        return mapper.Map<IEnumerable<ProductDto>>(products);
+        var repo = unitOfWork.GetRepository<Product, int>();
+        var spec = new ProductWithBrandAndTypeSpecification(specParams);
+        var countSpec = new ProductWithFiltersForCountSpecification(specParams);
+
+        var products = await repo.GetAllWithSpecAsync(spec);
+        var totalCount = await repo.GetCountAsync(countSpec);
+        var data = mapper.Map<IReadOnlyList<ProductDto>>(products);
+
+        return new PaginationResponse<ProductDto>(specParams.PageIndex, specParams.PageSize, totalCount, data);
     }
 
     public async Task<ProductDto?> GetProductByIdAsync(int id)
     {
-        var product = await unitOfWork.GetRepository<Product, int>().GetByIdAsync(id);
+        var spec = new ProductWithBrandAndTypeSpecification(id);
+        var product = await unitOfWork.GetRepository<Product, int>().GetByIdWithSpecAsync(spec);
         return mapper.Map<ProductDto?>(product);
     }
 

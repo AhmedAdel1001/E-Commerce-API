@@ -9,32 +9,24 @@ internal class GenericRepository<TEntity, TKey>(AppDbContext dbContext)
     : IGenericRepository<TEntity, TKey> where TEntity : BaseEntity<TKey>
 {
     public async Task<TEntity?> GetByIdAsync(TKey id)
-    {
-        if (typeof(TEntity) == typeof(Product))
-        {
-            return await dbContext.Set<Product>()
-                .Include(p => p.Brand)
-                .Include(p => p.Type)
-                .FirstOrDefaultAsync(p => p.Id.Equals(id)) as TEntity;
-        }
-
-        return await dbContext.Set<TEntity>().FindAsync(id);
-    }
+        => await dbContext.Set<TEntity>().FindAsync(id);
 
     public async Task<IEnumerable<TEntity>> GetAllAsync()
-    {
-        if (typeof(TEntity) == typeof(Product))
-        {
-            return (IEnumerable<TEntity>)await dbContext.Set<Product>()
-                .Include(p => p.Brand)
-                .Include(p => p.Type)
-                .ToListAsync();
-        }
+        => await dbContext.Set<TEntity>().AsNoTracking().ToListAsync();
 
-        return await dbContext.Set<TEntity>().ToListAsync();
-    }
+    public async Task<TEntity?> GetByIdWithSpecAsync(ISpecification<TEntity> spec)
+        => await ApplySpecification(spec).AsNoTracking().FirstOrDefaultAsync();
+
+    public async Task<IEnumerable<TEntity>> GetAllWithSpecAsync(ISpecification<TEntity> spec)
+        => await ApplySpecification(spec).AsNoTracking().ToListAsync();
+
+    public async Task<int> GetCountAsync(ISpecification<TEntity> spec)
+        => await ApplySpecification(spec).CountAsync();
 
     public void Add(TEntity entity) => dbContext.Set<TEntity>().Add(entity);
     public void Update(TEntity entity) => dbContext.Set<TEntity>().Update(entity);
     public void Delete(TEntity entity) => dbContext.Set<TEntity>().Remove(entity);
+
+    private IQueryable<TEntity> ApplySpecification(ISpecification<TEntity> spec)
+        => SpecificationEvaluator<TEntity>.GetQuery(dbContext.Set<TEntity>(), spec);
 }

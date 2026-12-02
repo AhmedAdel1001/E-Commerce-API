@@ -15,9 +15,9 @@ internal class UnitOfWork(AppDbContext dbContext) : IUnitOfWork
         if (repositories.TryGetValue(typeName, out object? value))
             return (IGenericRepository<TEntity, TKey>)value;
 
-        var Repo = new GenericRepository<TEntity, TKey>(dbContext);
-        repositories[typeName] = Repo;
-        return Repo;
+        var repo = new GenericRepository<TEntity, TKey>(dbContext);
+        repositories[typeName] = repo;
+        return repo;
     }
 
     public Task<int> SaveChangesAsync(CancellationToken ct = default)
