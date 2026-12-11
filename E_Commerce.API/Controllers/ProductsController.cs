@@ -1,3 +1,4 @@
+using E_Commerce.API.Filters;
 using E_Commerce.Application.DTOs;
 using E_Commerce.Application.Services;
 using E_Commerce.Application.Specifications;
@@ -9,6 +10,7 @@ namespace E_Commerce.API.Controllers;
 [Route("api/[controller]")]
 public class ProductsController(IProductService productService) : ControllerBase
 {
+    [Cached(60)]
     [HttpGet]
     public async Task<ActionResult<ApiResponse<PaginationResponse<ProductDto>>>> GetAllProducts([FromQuery] ProductSpecParams specParams)
     {
@@ -16,6 +18,7 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(ApiResponse<PaginationResponse<ProductDto>>.Success(result, "Products retrieved successfully."));
     }
 
+    [Cached(60)]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ApiResponse<ProductDto>>> GetProduct(int id)
     {
@@ -29,6 +32,7 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(ApiResponse<ProductDto>.Success(product, "Product retrieved successfully."));
     }
 
+    [Cached(60)]
     [HttpGet("brands")]
     public async Task<ActionResult<ApiResponse<IEnumerable<BrandDto>>>> GetAllBrands()
     {
@@ -36,6 +40,7 @@ public class ProductsController(IProductService productService) : ControllerBase
         return Ok(ApiResponse<IEnumerable<BrandDto>>.Success(brands, "Brands retrieved successfully."));
     }
 
+    [Cached(60)]
     [HttpGet("types")]
     public async Task<ActionResult<ApiResponse<IEnumerable<TypeDto>>>> GetAllTypes()
     {

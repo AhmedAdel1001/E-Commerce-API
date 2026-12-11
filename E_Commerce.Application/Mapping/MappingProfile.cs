@@ -1,6 +1,10 @@
 using AutoMapper;
 using E_Commerce.Application.DTOs;
+using E_Commerce.Application.DTOs.Basket;
+using E_Commerce.Application.DTOs.Identity;
 using E_Commerce.Domain.Entities;
+using E_Commerce.Domain.Entities.Basket;
+using E_Commerce.Domain.Entities.Identity;
 
 namespace E_Commerce.Application.Mapping;
 
@@ -15,5 +19,10 @@ public class MappingProfile : Profile
 
         CreateMap<ProductBrand, BrandDto>();
         CreateMap<ProductType, TypeDto>();
+
+        CreateMap<CustomerBasket, CustomerBasketDto>().ReverseMap();
+        CreateMap<BasketItem, BasketItemDto>().ReverseMap();
+
+        CreateMap<Address, AddressDto>().ReverseMap();
     }
 }

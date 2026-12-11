@@ -1,0 +1,46 @@
+### Authentication.http
+
+@host = https://localhost:7180
+
+### Login (seeded SuperAdmin)
+POST {{host}}/api/Authentication/Login
+Content-Type: application/json
+
+{
+  "email": "mohamed@ecommerce.com",
+  "password": "Pa$$w0rd"
+}
+
+### Register new user
+POST {{host}}/api/Authentication/Register
+Content-Type: application/json
+
+{
+  "email": "ahmed@ecommerce.com",
+  "password": "Pa$$w0rd",
+  "displayName": "Ahmed Adel",
+  "phoneNumber": "01012345678"
+}
+
+### Check email exists
+GET {{host}}/api/Authentication/emailexists?email=mohamed@ecommerce.com
+
+### Get current user (replace <token>)
+GET {{host}}/api/Authentication/CurrentUser
+Authorization: Bearer <token>
+
+### Get user address (replace <token>)
+GET {{host}}/api/Authentication/Address
+Authorization: Bearer <token>
+
+### Update user address (replace <token>)
+PUT {{host}}/api/Authentication/Address
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "firstName": "Mohamed",
+  "lastName": "Adel",
+  "street": "15 Tahrir St",
+  "city": "Cairo"
+}

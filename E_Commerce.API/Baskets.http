@@ -1,0 +1,27 @@
+### Baskets.http
+
+@host = https://localhost:7180
+
+### Create or update basket
+POST {{host}}/api/Baskets
+Content-Type: application/json
+
+{
+  "id": "basket1",
+  "items": [
+    {
+      "id": 1,
+      "name": "Classic White T-Shirt",
+      "pictureUrl": "https://localhost:7180/images/products/ClassicWhiteTShirt.jpeg",
+      "price": 120.00,
+      "quantity": 2
+    }
+  ]
+}
+
+### Get basket by id
+GET {{host}}/api/Baskets?id=basket1
+Accept: application/json
+
+### Delete basket
+DELETE {{host}}/api/Baskets/basket1
