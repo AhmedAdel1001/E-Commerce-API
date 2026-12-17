@@ -57,8 +57,15 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
         if (string.IsNullOrEmpty(email))
             return Unauthorized(ApiResponse<UserDto>.Fail(401, "Unauthorized user."));
 
-        var user = await authService.GetCurrentUserAsync(email);
-        return Ok(ApiResponse<UserDto>.Success(user, "Current user retrieved successfully."));
+        try
+        {
+            var user = await authService.GetCurrentUserAsync(email);
+            return Ok(ApiResponse<UserDto>.Success(user, "Current user retrieved successfully."));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ApiResponse<UserDto>.Fail(404, ex.Message));
+        }
     }
 
     [Authorize]
